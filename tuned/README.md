@@ -25,13 +25,13 @@ CUDA_TAG=cu134 bash tuned/publish.sh gb10      # publishes exactly what release.
 |---|---|
 | `env.sh` | device, toolkit and tree setup, including `GPU_TUNED_VENV_DIR`; sourced by every script |
 | `repo.env` | cuVS-only settings |
-| `common.sh`, `sync-common.sh`, `common-data/` | vendored from tuned-common; refresh with `bash tuned/sync-common.sh sync` |
+| `common.sh`, `common-data/`, `vendor.json` | vendored from tuned-common; refresh with `python3 tools/vendor.py --repo <this repo> sync`, run from a tuned-common checkout |
 | `build.sh`, `full_test.sh`, `package.sh`, `smoke_test.sh`, `release.sh`, `publish.sh` | the stages above |
 | `requirements-build.txt` | the build venv's Python requirements: `cuda-tile[tileiras]`, `nvidia-nccl-cu13`, `ninja`, `cmake>=4.0` (locked in `requirements-build.lock`, installed under it by `gpu_tuned_pip_install_requirements`) |
 | `verify_bundled_deps.sh` | fails if a shared library in an install tree or tarball needs a library that is neither shipped nor a system library, or has a `RUNPATH` into a build tree |
 | `_raft_release/` | gitignored; extracted RAFT releases per variant and toolkit (`gb10-cu133`, `gb10-cu134`) |
 | `docs/` | `BUILD_gb10.md`, `BUILD_rtx.md`, `WHEEL_NAMING.md`, `BINARY_BUILD_INFO.md`, `FORK_PATCHES.md`, `RELEASE_PINS.md` |
-| `compliance.conf` | attestations for the checks `tools/tuned_compliance.sh` cannot make mechanically |
+| `compliance.conf` | attestations for the checks `tools/tuned_compliance.py` cannot make mechanically |
 
 ## RAFT pairing
 
