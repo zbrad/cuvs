@@ -45,15 +45,22 @@ CUVS_VERSION="$(tr -d '\r' < "${REPODIR}/VERSION")"
 # stamp and the informational "Version:" line above, where precision
 # matters more than brevity.
 SHORT_VER="$(gpu_tuned_short_ver "${CUVS_VERSION}")" || exit 1
-# Release identity: the UTC date label (docs/ARCHITECTURE.md E2-E4 in tuned-common), not the upstream
-# version or a sha. HEAD's UTC commit date plus the lowest unused sequence for that date among the repo's
+# Release identity: the upstream release this build follows plus the UTC date label (docs/ARCHITECTURE.md
+# E2-E4 in tuned-common): v<upstream>-<YYYYMMDD>.<seq>-<variant>-<cuda>, never a sha. HEAD's UTC commit date plus the lowest unused sequence for that date among the repo's
 # tags (gpu_tuned_allocate_date_label; GPU_TUNED_LABEL_SEQ=<n> chooses it offline). Allocated once, here, and
 # recorded in package-info.txt; release.sh reads it from there and never recomputes it. The upstream version
 # (CUVS_VERSION, SHORT_VER) is information for the title and notes. Releases published before 2026-10-15 are
-# v<short_ver>-<variant>-<cuda_tag>-g<sha> and are not renamed.
+# v<short_ver>-<variant>-<cuda_tag>-g<sha>, and 2026-10-15 to 2026-10-28 v0.<date>.<seq>-<variant>-<cuda_tag>;
+# none is renamed.
 SHORT_SHA="$(git -C "${REPODIR}" rev-parse --short HEAD)"
 LABEL="$(gpu_tuned_allocate_date_label "${REPODIR}")" || exit 1
-RELEASE_TAG="$(gpu_tuned_native_tag "${GPU_TUNED_VARIANT}" "${CUDA_TAG}" "${LABEL}")" || exit 1
+# The upstream release this build follows, named in the tag (user decision 2026-12-12; the rule is in
+# tuned/upstream_release.py). A readable name only: the exact commits are in the build-info stamp (fork.commit,
+# upstream.base). GPU_TUNED_UPSTREAM_VERSION=<X.Y.Z> sets it offline.
+UPSTREAM_VERSION="${GPU_TUNED_UPSTREAM_VERSION:-}"
+[[ -n "${UPSTREAM_VERSION}" ]] \
+    || UPSTREAM_VERSION="$(python3 -I "${REPODIR}/tuned/upstream_release.py" "${REPODIR}" "${GPU_TUNED_UPSTREAM_REF}")" || exit 1
+RELEASE_TAG="$(gpu_tuned_native_tag "${GPU_TUNED_VARIANT}" "${CUDA_TAG}" "${LABEL}" "${UPSTREAM_VERSION}")" || exit 1
 
 # Must match tuned/build.sh's own default resolution exactly -- this script
 # does not rebuild, it packages whatever tuned/build.sh already installed.
