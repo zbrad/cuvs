@@ -5,10 +5,10 @@
     "args": {
       "CUDA": "12.9",
       "PYTHON_PACKAGE_MANAGER": "pip",
-      "BASE": "rapidsai/devcontainers:26.12-cpp-cuda12.9-ucx1.21.0-openmpi5.0.10"
+      "BASE": "rapidsai/devcontainers:26.12-cpp-cuda12.9-ucx1.21.1-openmpi5.0.10"
     },
     "cacheFrom": [
-      "ghcr.io/rapidsai/cuvs/devcontainer:26.12-cuda12.9-pip"
+      "ghcr.io/nvidia/cuvs/devcontainer:26.12-cuda12.9-pip"
     ]
   },
   "runArgs": [

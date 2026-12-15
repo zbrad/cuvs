@@ -1,3 +1,8 @@
+# SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+# SPDX-License-Identifier: Apache-2.0
+
+cpp/cmake/thirdparty/cmake/** linguist-vendored
+
 # Normalize line endings to LF in the repository and on checkout, regardless
 # of what tool (editor, sync client, Windows-side process through a WSL
 # mount, etc.) touches the working tree. Prevents the whole-file CRLF drift

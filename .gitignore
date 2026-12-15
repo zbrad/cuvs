@@ -95,3 +95,4 @@ tuned/releases/*/TEST_RESULTS_*.log
 
 # GPUDirect Storage compat-mode log, written to cwd by some cuvs test binaries
 /cufile.log
+cufile.log

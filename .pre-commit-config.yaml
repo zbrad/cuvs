@@ -56,6 +56,13 @@ repos:
         args: ["-fallback-style=none", "-style=file", "-i"]
   - repo: local
     hooks:
+      - id: test-maven-assembly
+        name: Test Maven release assembly
+        entry: python -m pytest -q java/ci/test_assemble_maven_repo.py
+        language: python
+        additional_dependencies: ["pytest>=8.4,<10"]
+        pass_filenames: false
+        files: ^java/(ci/.*[.]py|cuvs-lucene/pom[.]xml)$
       - id: fern-api-reference
         name: fern-api-reference
         description: 'Regenerate the Fern API reference pages from the sources'
@@ -69,6 +76,7 @@ repos:
             ^cpp/include/.*[.](h|hpp|cuh)$|
             ^python/cuvs/cuvs/.*[.](py|pyx|pxd)$|
             ^java/cuvs-(java|lucene)/src/main/.*[.]java$|
+            ^java/cuvs-lucene/lucene-[^/]+/src/since/.*[.]java$|
             ^rust/cuvs/src/.*[.]rs$|
             ^go/.*[.]go$|
             ^fern/scripts/generate_api_reference[.]py$|
@@ -121,7 +129,7 @@ repos:
         name: spotless-fmt
         entry: ci/checks/run_spotless.sh
         pass_filenames: false
-        files: ^(java|examples/java)/(cuvs-java|cuvs-lucene)/([^/]+/)?src/.*\.java$
+        files: ^(java|examples/java)/(cuvs-java|cuvs-lucene)/([^/]+/){0,2}src/.*\.java$
         exclude: .*/panama/.*
         language: script
         verbose: true
@@ -173,6 +181,7 @@ repos:
             ^[.]pre-commit-config[.]yaml$
         exclude: |
           (?x)^(
+            cpp/cmake/thirdparty/cmake/FindCUDAToolkit[.]cmake$|
             cpp/cmake/modules/FindAVX[.]cmake$|
             cpp/src/neighbors/detail/faiss_distance_utils[.]h$|
             cpp/src/distance/detail/fused_distance_nn/gemm[.]h$|
@@ -184,6 +193,10 @@ repos:
             cpp/src/distance/detail/fused_distance_nn/custom_epilogue_with_broadcast[.]h$|
             rust/cuvs-sys/src/bindings[.]rs$
           )
+      - id: verify-copyright
+        name: verify-copyright-cmake
+        args: [--fix, --spdx, "--spdx-license-identifier=Apache-2.0 AND BSD-3-Clause"]
+        files: ^cpp/cmake/thirdparty/cmake/FindCUDAToolkit[.]cmake$
       - id: verify-copyright
         name: verify-copyright-cutlass
         args: [--fix, --spdx, "--spdx-license-identifier=Apache-2.0 AND BSD-3-Clause"]
@@ -205,6 +218,7 @@ repos:
             cpp/src/neighbors/detail/faiss_distance_utils[.]h$
           )
       - id: verify-alpha-spec
+        args: ["--fix", "--mode", "release"]
       - id: verify-codeowners
         args: [--fix, --org=NVIDIA, --project-prefix=cuvs]
       - id: verify-pyproject-license
@@ -214,7 +228,7 @@ repos:
           (?x)
             ^pyproject[.]toml$
   - repo: https://github.com/rapidsai/dependency-file-generator
-    rev: v1.20.0
+    rev: v1.22.0
     hooks:
       - id: rapids-dependency-file-generator
         args: ["--clean", "--warn-all", "--strict"]

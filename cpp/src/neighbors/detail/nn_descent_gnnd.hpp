@@ -27,8 +27,7 @@
 namespace cuvs::neighbors::nn_descent::detail {
 
 using DistData_t = float;
-constexpr int DEGREE_ON_DEVICE{32};
-constexpr int SEGMENT_SIZE{32};
+constexpr int counter_interval{100};
 template <typename Index_t>
 struct InternalID_t;
 
@@ -183,7 +182,7 @@ struct CUVS_EXPORT GnndGraph {
             const size_t internal_node_degree,
             const size_t num_samples);
   void init_random_graph();
-  // TODO: Create a generic bloom filter utility https://github.com/rapidsai/raft/issues/1827
+  // TODO: Create a generic bloom filter utility https://github.com/NVIDIA/raft/issues/1827
   // Use Bloom filter to sample "new" neighbors for local joining
   void sample_graph_new(InternalID_t<Index_t>* new_neighbors, const size_t width);
   void sample_graph(bool sample_new);
@@ -284,12 +283,16 @@ class CUVS_EXPORT GNND {
              DistData_t* output_distances,
              DistEpilogue_t dist_epilogue = DistEpilogue_t{});
 
+  /** A symmetric build passes no @p query, reading @p document on both sides of a distance. */
   template <typename DistEpilogue_t = raft::identity_op>
-  void build(cuvs::neighbors::device_bbq_dataset_view<std::remove_const_t<Data_t>, int64_t> dataset,
-             Index_t* output_graph,
-             bool return_distances,
-             DistData_t* output_distances,
-             DistEpilogue_t dist_epilogue = DistEpilogue_t{});
+  void build(
+    cuvs::neighbors::device_bbq_dataset_view<std::remove_const_t<Data_t>, int64_t> document,
+    std::optional<cuvs::neighbors::device_bbq_dataset_view<std::remove_const_t<Data_t>, int64_t>>
+      query,
+    Index_t* output_graph,
+    bool return_distances,
+    DistData_t* output_distances,
+    DistEpilogue_t dist_epilogue = DistEpilogue_t{});
   ~GNND()    = default;
   using ID_t = InternalID_t<Index_t>;
   void reset(raft::resources const& res);
@@ -308,7 +311,9 @@ class CUVS_EXPORT GNND {
   template <typename DistEpilogue_t>
   void local_join(
     cudaStream_t stream,
-    cuvs::neighbors::device_bbq_dataset_view<std::remove_const_t<Data_t>, int64_t> dataset,
+    cuvs::neighbors::device_bbq_dataset_view<std::remove_const_t<Data_t>, int64_t> document,
+    std::optional<cuvs::neighbors::device_bbq_dataset_view<std::remove_const_t<Data_t>, int64_t>>
+      query,
     DistEpilogue_t dist_epilogue = DistEpilogue_t{});
 
   raft::resources const& res;
@@ -389,10 +394,11 @@ inline BuildConfig get_build_config(raft::resources const& res,
                          params.metric == cuvs::distance::DistanceType::CosineExpanded ||
                          params.metric == cuvs::distance::DistanceType::InnerProduct ||
                          params.metric == cuvs::distance::DistanceType::BitwiseHamming ||
+                         params.metric == cuvs::distance::DistanceType::BitwiseJaccard ||
                          params.metric == cuvs::distance::DistanceType::L1;
   RAFT_EXPECTS(allowed_metrics,
                "The metric for NN Descent should be L2Expanded, L2SqrtExpanded, CosineExpanded, "
-               "InnerProduct, BitwiseHamming or L1");
+               "InnerProduct, BitwiseHamming, BitwiseJaccard or L1");
   RAFT_EXPECTS(
     metric == params.metric,
     "The metrics set in nn_descent::index_params and nn_descent::index are inconsistent");
